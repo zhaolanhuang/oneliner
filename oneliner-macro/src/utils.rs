@@ -2,6 +2,7 @@ use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+use object::{Object, ObjectSection, SectionKind};
 use proc_macro2::Span;
 use syn::{Ident, LitStr};
 
@@ -59,6 +60,56 @@ pub(crate) fn query_rustc_host() -> Option<String> {
         .lines()
         .find_map(|line| line.strip_prefix("host: "))
         .map(str::to_owned)
+}
+
+/// Resolves the Rust target triple for the current proc-macro expansion.
+pub(crate) fn rust_target() -> syn::Result<String> {
+    if let Ok(target) = std::env::var("CARGO_BUILD_TARGET").or_else(|_| std::env::var("TARGET")) {
+        return Ok(target);
+    }
+    if let Some(target) = target_from_process_args() {
+        return target
+            .into_string()
+            .map_err(|_| syn::Error::new(Span::call_site(), "target argument is not valid UTF-8"));
+    }
+    query_rustc_host()
+        .ok_or_else(|| syn::Error::new(Span::call_site(), "Rust target triple is unavailable"))
+}
+
+/// Flash footprint of a compiled model object.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct ObjectFootprint {
+    /// Executable machine code (`.text`) placed in flash.
+    pub code_size: usize,
+    /// Read-only/data sections with link-time initializers placed in flash.
+    pub rodata_size: usize,
+}
+
+/// Measures the code and initialized-data bytes of a relocatable object.
+pub(crate) fn measure_object(object_path: &Path) -> syn::Result<ObjectFootprint> {
+    let bytes = std::fs::read(object_path)
+        .map_err(|failure| syn::Error::new(Span::call_site(), failure))?;
+    let file = object::File::parse(&*bytes)
+        .map_err(|failure| syn::Error::new(Span::call_site(), failure))?;
+
+    let mut footprint = ObjectFootprint::default();
+    for section in file.sections() {
+        let size = usize::try_from(section.size()).unwrap_or(usize::MAX);
+        match section.kind() {
+            SectionKind::Text => footprint.code_size += size,
+            SectionKind::ReadOnlyData
+            | SectionKind::ReadOnlyDataWithRel
+            | SectionKind::ReadOnlyString
+            | SectionKind::Data => footprint.rodata_size += size,
+            _ => {
+                let name = section.name().unwrap_or_default();
+                if name.starts_with(".ARM.exidx") || name.starts_with(".data.rel.ro") {
+                    footprint.rodata_size += size;
+                }
+            }
+        }
+    }
+    Ok(footprint)
 }
 
 pub(crate) fn required_path_env(name: &str) -> syn::Result<PathBuf> {

@@ -92,12 +92,15 @@ Each example is an independent Cargo project. Run its commands from the example 
 | [Embassy on Rasperry Pi Pico](https://github.com/SimpleTinyML/oneliner/tree/main/examples/embassy-pico-minimal/) | Bare-metal RP2040, static input storage| Quantized LeNet5 |
 | [Ariel OS + Profiler](https://github.com/SimpleTinyML/oneliner/tree/main/examples/ariel-os-profiler/) | `no_std` latency profiling with `Profiler` | Quantized LeNet5 and MCUNet |
 | [Embassy on Rasperry Pi Pico + Profiler](https://github.com/SimpleTinyML/oneliner/tree/main/examples/embassy-pico-profiler/) | Bare-metal RP2040 latency profiling | Quantized LeNet5 |
+| [Embassy on nRF54LM20B + Axon NPU](https://github.com/SimpleTinyML/oneliner/tree/main/examples/embassy-nrf54lm20b-axon/) | Experimental Axon NPU backend on the nRF54LM20DK | int8 MCUNet (`mcunet-10fps_vww.tflite`) |
 
 Start with the [desktop example](https://github.com/SimpleTinyML/oneliner/tree/main/examples/std-minimal/) to confirm the model toolchain, then move to the operating system or board example that matches your target.
 
 ## Project Status
 
 Oneliner is currently at version `0.2.0`. The project focuses on making fixed-shape, single-input, single-output inference straightforward across desktop Rust and memory-constrained `no_std` targets.
+
+An experimental Nordic Axon NPU backend is available behind the `axon` feature. It compiles int8 TFLite models with the Nordic Edge AI Add-on and runs them on the nRF54LM20B; see [Axon backend](docs/axon.md).
 
 The examples are intentionally small and explicit. They are designed to help you validate the toolchain, understand the memory trade-offs, and replace the bundled model with your own.
 

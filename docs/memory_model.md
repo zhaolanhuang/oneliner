@@ -56,3 +56,16 @@ The workspace belongs to the model instance, so different instances can be used 
 - The [desktop example](../examples/std-minimal/) is the fastest place to check the toolchain before moving to an embedded target.
 
 See [Profiling and footprint reporting](profiling.md) for how `workspace_size` is reported, and [Benchmark](benchmark.md) for measured workspace payloads.
+
+## Axon models
+
+Axon models also generate an inline `Workspace`. It owns the packed CHW input/output
+staging arrays and the asynchronous completion slot; `Model::new()` creates it without
+allocation.
+
+The macro also emits the model's interlayer and partial-sum storage as `static mut`
+arrays with model-specific C symbols. The compiled model header is built with those
+symbols and sizes, so each Axon model owns its own buffers; there is no firmware-wide
+shared interlayer/psum allocation. `RESOURCE_USAGE.ram.workspace_size` includes the
+private staging arrays, the async slot, and these two per-model buffers. See
+[Axon backend](axon.md).

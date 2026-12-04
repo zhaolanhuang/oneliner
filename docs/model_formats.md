@@ -10,6 +10,11 @@ The generated `ModelInference` API currently targets fixed-shape models with:
 
 Integer and floating-point tensor element types are inferred automatically.
 
+The experimental `axon` backend is the exception: it accepts only int8 `.tflite`/`.lite`
+files, because the vendor compiler consumes TFLite and the runtime API assumes int8 model
+boundaries. ONNX, PyTorch, TensorFlow SavedModel and MLIR inputs are rejected when
+`backend = "axon"` is selected. See [Axon backend](axon.md).
+
 ## Notes on PyTorch models
 
 Oneliner accepts a PyTorch `ExportedProgram` saved with the conventional `.pt2` extension. Export the inference model with fixed example input shapes:

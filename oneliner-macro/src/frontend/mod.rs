@@ -15,6 +15,77 @@ use crate::utils::rust_ident;
 
 pub(crate) use model_io::{ModelIo, TensorInfo};
 
+/// A source model resolved without importing it into MLIR.
+#[derive(Debug, Clone)]
+pub(crate) struct SourceModel {
+    /// Absolute path to the original model file.
+    pub(crate) path: PathBuf,
+}
+
+/// Resolves a model path and validates that it is an int8 TFLite flatbuffer.
+///
+/// The Axon backend consumes the original `.tflite`/`.lite` file, so it must not run the
+/// IREE importer. The `TFL3` identifier check catches renamed non-TFLite files before the
+/// vendor compiler starts.
+pub(crate) fn resolve_source(args: &ModelArgs) -> syn::Result<SourceModel> {
+    let path = resolve_model_path(args)?;
+    let format = args.format.map_or_else(|| detect_format(&path), Ok)?;
+    if format != ModelFormat::Tflite {
+        return Err(syn::Error::new(
+            args.model_path.span(),
+            format!(
+                "backend = \"axon\" supports int8 TFLite models only; got {}",
+                format_name(format)
+            ),
+        ));
+    }
+
+    let bytes = fs::read(&path).map_err(|error| {
+        syn::Error::new(
+            args.model_path.span(),
+            format!("failed to read model {}: {error}", path.display()),
+        )
+    })?;
+    if bytes.len() < 8 || &bytes[4..8] != b"TFL3" {
+        return Err(syn::Error::new(
+            args.model_path.span(),
+            format!(
+                "{} is not a TFLite flatbuffer (missing the TFL3 identifier)",
+                path.display()
+            ),
+        ));
+    }
+
+    Ok(SourceModel { path })
+}
+
+fn resolve_model_path(args: &ModelArgs) -> syn::Result<PathBuf> {
+    let caller_manifest_dir = std::env::var_os("CARGO_MANIFEST_DIR")
+        .map(PathBuf::from)
+        .ok_or_else(|| {
+            syn::Error::new(
+                args.model_path.span(),
+                "CARGO_MANIFEST_DIR is not set; Cargo must expand #[model] inside a package build",
+            )
+        })?;
+    let path = PathBuf::from(args.model_path.value());
+    Ok(if path.is_absolute() {
+        path
+    } else {
+        caller_manifest_dir.join(path)
+    })
+}
+
+fn format_name(format: ModelFormat) -> &'static str {
+    match format {
+        ModelFormat::Mlir => "MLIR",
+        ModelFormat::Onnx => "ONNX",
+        ModelFormat::Pytorch => "PyTorch",
+        ModelFormat::Tensorflow => "TensorFlow SavedModel",
+        ModelFormat::Tflite => "TFLite",
+    }
+}
+
 #[derive(Debug)]
 /// A frontend-prepared model ready for backend compilation.
 pub(crate) struct Model {
@@ -29,21 +100,7 @@ pub(crate) struct Model {
 }
 
 pub(crate) fn prepare(args: &ModelArgs, input_struct: &ItemStruct) -> syn::Result<Model> {
-    let model_path = &args.model_path;
-    let caller_manifest_dir = std::env::var_os("CARGO_MANIFEST_DIR")
-        .map(PathBuf::from)
-        .ok_or_else(|| {
-            syn::Error::new(
-                model_path.span(),
-                "CARGO_MANIFEST_DIR is not set; Cargo must expand #[model] inside a package build",
-            )
-        })?;
-    let path = PathBuf::from(model_path.value());
-    let path = if path.is_absolute() {
-        path
-    } else {
-        caller_manifest_dir.join(path)
-    };
+    let path = resolve_model_path(args)?;
     let struct_ident = &input_struct.ident;
     let format = args.format.map_or_else(|| detect_format(&path), Ok)?;
     let expects_directory = format == ModelFormat::Tensorflow;
@@ -220,7 +277,7 @@ fn normalized_path(struct_name: &str, model_stem: &str, suffix: &str) -> syn::Re
     Ok(output_dir.join(format!("{model_stem}.{suffix}")))
 }
 
-fn detect_format(path: &Path) -> syn::Result<ModelFormat> {
+pub(crate) fn detect_format(path: &Path) -> syn::Result<ModelFormat> {
     let extension = path
         .extension()
         .and_then(OsStr::to_str)

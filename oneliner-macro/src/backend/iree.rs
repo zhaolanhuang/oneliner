@@ -4,7 +4,6 @@ mod artifacts;
 mod codegen;
 mod parse_c_symbols;
 mod metadata;
-mod object_size;
 mod toolchain;
 
 use std::path::PathBuf;

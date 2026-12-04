@@ -32,6 +32,12 @@
 //! # Features
 //! 
 //! - `ariel-os` : Use Ariel OS's multi-core executor and benchmarking utilities.
+//! - `axon` : Enable the Nordic Axon backend runtime (select a platform feature such as
+//!   `axon-nrf54lm20b` for a device).
+//! - `axon-nrf54lm20b` : Enable the Axon backend and its bare-metal nRF54LM20B platform
+//!   using `nrf-pac`.
+//! - `axon-embassy` : Enable the Axon backend on the nRF54LM20B using `embassy-nrf`'s PAC
+//!   re-export and interrupt type.
 //! - `ndarray` : Enable ndarray views for tensors.
 //!
 //! The crate never allocates: `Model::new()` stores the model's workspace
@@ -41,6 +47,10 @@
 
 #[doc(inline)]
 pub use oneliner_macro::model;
+
+/// Nordic Axon NPU runtime used by `backend = "axon"` models.
+#[cfg(feature = "axon")]
+pub use oneliner_axon as axon;
 
 /// Tensor, workspace, inference and backend interfaces used by generated models. Re-exported from crate [`oneliner_runtime`].
 pub mod runtime {

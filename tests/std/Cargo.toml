@@ -11,6 +11,7 @@ autotests = false
 [features]
 default = []
 host-e2e = []
+host-e2e-axon = ["oneliner/axon", "oneliner-axon/simulator"]
 
 [[test]]
 name = "abs2_mlir"
@@ -37,8 +38,14 @@ name = "mcunet_tflite"
 path = "tests/mcunet_tflite.rs"
 required-features = ["host-e2e"]
 
+[[test]]
+name = "mcunet_axon_sim"
+path = "tests/mcunet_axon_sim.rs"
+required-features = ["host-e2e-axon"]
+
 [dependencies]
 oneliner = {
     path = "../../oneliner",
 }
+oneliner-axon = { path = "../../oneliner-axon", optional = true, default-features = false }
 oneliner-profiler = { path = "../../oneliner-profiler" }

@@ -1,0 +1,10 @@
+[target.'cfg(all(target_arch = "arm", target_os = "none"))']
+# The installed probe-rs may not know the B variant yet. Flash through nrfutil with
+# `./flash.sh` and read RTT/UART separately until the probe target exists.
+# runner = "probe-rs run --chip nRF54LM20B"
+
+[build]
+target = "thumbv8m.main-none-eabihf"
+
+[env]
+DEFMT_LOG = "info"

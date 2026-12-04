@@ -66,3 +66,17 @@ The following pinned combination is verified to work together:
 | `iree-tools-tf` | `20250718.1326` | Imports TensorFlow SavedModels into IREE-compatible MLIR |
 
 If you only use MLIR input, `iree-base-compiler` is sufficient.
+
+## Nordic Axon NPU backend (experimental)
+
+`backend = "axon"` uses a separate vendor toolchain, so `install_all.sh` does not install
+it. Clone <https://github.com/nrfconnect/sdk-edge-ai> and set:
+
+- `NRF_EDGE_AI_SDK` to that clone (contains `include/`, `drivers/`, `lib/axon/`);
+- a `python3` on PATH with the **Python 3.11** environment from
+  `<sdk>/tools/axon/compiler/scripts/requirements.txt` installed.
+
+The C objects need an ARM C toolchain: the NCS `arm-zephyr-eabi-gcc` or
+`arm-none-eabi-gcc` on `PATH`; the `cc` crate selects the target compiler and archiver
+automatically. The vendor compiler environment is separate from the Python 3.12 IREE
+environment used by the default backend. See [Axon backend](axon.md) for the full build and verification flow.

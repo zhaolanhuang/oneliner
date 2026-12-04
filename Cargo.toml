@@ -5,6 +5,7 @@ resolver = "3"
 members = [
     "oneliner",
     "oneliner-ariel-os-executor",
+    "oneliner-axon",
     "oneliner-executor",
     "oneliner-iree-abi",
     "oneliner-macro",
@@ -48,6 +49,7 @@ syn = { version = "1", features = ["full"] }
 # Internal crates use an exact synchronized version for registry releases while
 # retaining paths for workspace development.
 oneliner-ariel-os-executor = { path = "oneliner-ariel-os-executor", version = "0.2.0", default-features = false }
+oneliner-axon = { path = "oneliner-axon", version = "0.1.0", default-features = false }
 oneliner-executor = { path = "oneliner-executor", version = "0.1.0", default-features = false }
 oneliner-iree-abi = { path = "oneliner-iree-abi", version = "0.1.0", default-features = false }
 oneliner-macro = { path = "oneliner-macro", version = "0.2.0" }

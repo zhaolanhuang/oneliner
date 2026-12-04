@@ -1,0 +1,48 @@
+[package]
+name = "oneliner-axon"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+readme.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+description = "Nordic Axon NPU runtime for Oneliner-generated models"
+documentation = "https://docs.rs/oneliner-axon"
+
+[lints]
+workspace = true
+
+[features]
+default = []
+# Bare-metal platform for the nRF54LM20B application core, using nrf-pac directly.
+nrf54lm20b = ["dep:nrf-pac", "dep:cortex-m"]
+# Same platform, but use the Embassy nRF HAL's PAC re-export and interrupt type.
+embassy = ["nrf54lm20b", "dep:embassy-nrf"]
+# Host platform backed by the Nordic Axon simulator.
+simulator = ["critical-section/std"]
+
+[dependencies]
+critical-section = "1"
+cortex-m = { version = "0.7.7", optional = true, features = [
+    "inline-asm",
+    "critical-section-single-core",
+] }
+nrf-pac = { git = "https://github.com/embassy-rs/nrf-pac", rev = "1a98ef999ca8dc8bc681090c2ca1248f4f4a6790", optional = true, default-features = false, features = [
+    "nrf54lm20b-app",
+    "rt",
+] }
+embassy-nrf = { git = "https://github.com/embassy-rs/embassy", rev = "3a8eedfa2dd9def1317ea658e9fa14484b133bac", optional = true, default-features = false, features = [
+    "nrf54lm20b-app-s",
+    "unstable-pac",
+] }
+
+[dev-dependencies]
+# Host unit tests need a critical-section implementation; target builds get one from cortex-m.
+critical-section = { version = "1", features = ["std"] }
+
+[build-dependencies]
+cc = "1"

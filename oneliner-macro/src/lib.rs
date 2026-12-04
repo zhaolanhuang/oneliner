@@ -21,7 +21,7 @@ use syn::{AttributeArgs, ItemStruct, parse_macro_input};
 /// | Argument | Accepted values | Default |
 /// | --- | --- | --- |
 /// | path/to/model | Path string to Model file or Tensorflow SavedModel directory | Required |
-/// | `backend` | `"iree"` | `"iree"` |
+/// | `backend` | `"iree"`, `"axon"` | `"iree"` |
 /// | `format` | `"mlir"`, `"onnx"`, `"pytorch"`/`"pt2"`, `"tensorflow"`/`"tf"`, `"tflite"` | None, Oneliner identifies via file extension. |
 ///
 /// Relative paths resolve against the application's `Cargo.toml` directory.
@@ -72,10 +72,8 @@ pub fn model(attr: TokenStream, item: TokenStream) -> TokenStream {
     let attr = parse_macro_input!(attr as AttributeArgs);
     let input_struct = parse_macro_input!(item as ItemStruct);
 
-    let expanded = args::ModelArgs::parse(attr).and_then(|args| {
-        let model = frontend::prepare(&args, &input_struct)?;
-        backend::expand(args.backend, input_struct, model)
-    });
+    let expanded =
+        args::ModelArgs::parse(attr).and_then(|args| backend::expand(args, input_struct));
     match expanded {
         Ok(tokens) => tokens.into(),
         Err(error) => error.into_compile_error().into(),

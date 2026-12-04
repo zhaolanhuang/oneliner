@@ -23,10 +23,17 @@ iree-runtime = [] # Dummy feature for backward compatibility.
 
 ariel-os = ["oneliner-runtime/ariel-os"] # Enable Ariel OS's threading support and multicore executor.
 
+axon = ["dep:oneliner-axon"] # Nordic Axon backend runtime (no platform selected).
+
+axon-nrf54lm20b = ["axon", "oneliner-axon/nrf54lm20b"] # Axon backend plus the bare-metal nRF54LM20B PAC platform.
+
+axon-embassy = ["axon", "oneliner-axon/embassy"] # Axon backend on the Embassy nRF HAL.
+
 ndarray = ["oneliner-runtime/ndarray"]
 
 
 [dependencies]
+oneliner-axon = { workspace = true, optional = true }
 oneliner-macro.workspace = true
 oneliner-runtime = { workspace = true, features = ["iree-runtime"] }
 
