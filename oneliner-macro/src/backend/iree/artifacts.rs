@@ -7,13 +7,12 @@ use std::path::PathBuf;
 use proc_macro2::Span;
 use syn::Ident;
 
-use super::parse_c_symbols::parse_query_function;
 use super::metadata::load_metadata;
-use super::object_size::measure_object;
+use super::parse_c_symbols::parse_query_function;
 use super::toolchain::{run_converter, run_iree_compile};
 use super::{ArtifactPaths, BindingArtifact, IreeArtifacts};
 use crate::frontend::{Model, TensorInfo};
-use crate::utils::{required_path_env, rust_ident};
+use crate::utils::{measure_object, required_path_env, rust_ident};
 
 /// Compiles model and generate low-level MLIR
 ///

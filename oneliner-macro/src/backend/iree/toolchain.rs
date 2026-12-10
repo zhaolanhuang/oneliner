@@ -6,7 +6,7 @@ use std::process::Command;
 use proc_macro2::Span;
 
 use super::super::llvm_target_info::llvm_target_info_from_rust_triple;
-use crate::utils::{query_rustc_host, run_command, target_from_process_args};
+use crate::utils::{run_command, rust_target};
 
 pub(super) fn run_iree_compile(
     compile_input: &Path,
@@ -14,18 +14,7 @@ pub(super) fn run_iree_compile(
     object: &Path,
     ir_dump_dir: &Path,
 ) -> syn::Result<()> {
-    //TODO: hacky, shall be improved.
-    let rust_target = if let Ok(target) =
-        std::env::var("CARGO_BUILD_TARGET").or_else(|_| std::env::var("TARGET"))
-    {
-        target
-    } else {
-        target_from_process_args()
-            .or_else(|| query_rustc_host().map(Into::into))
-            .ok_or_else(|| syn::Error::new(Span::call_site(), "Rust target triple is unavailable"))?
-            .into_string()
-            .map_err(|_| syn::Error::new(Span::call_site(), "target argument is not valid UTF-8"))?
-    };
+    let rust_target = rust_target()?;
     let target_info = llvm_target_info_from_rust_triple(&rust_target).map_err(|error| {
         syn::Error::new(
             Span::call_site(),

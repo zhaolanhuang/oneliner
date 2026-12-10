@@ -1,25 +1,24 @@
-//! Route validated frontend models to the selected compilation backend.
-//! 
-//! Currently IREE only.
+//! Route model arguments to the selected compilation backend.
 
+pub(crate) mod axon;
 mod iree;
 mod llvm_target_info;
 
 use syn::ItemStruct;
 
-use crate::args::BackendArg;
-use crate::frontend::Model;
+use crate::args::{BackendArg, ModelArgs};
+use crate::frontend;
 
-/// Delegates a frontend-validated model to the selected backend.
+/// Expands one model according to its backend.
 ///
-/// Input: backend options, annotated struct, and normalized model description.
-/// Output: generated Rust tokens or a `syn::Error` for invalid input/backend failure.
-pub fn expand(
-    backend: BackendArg,
-    input_struct: ItemStruct,
-    model: Model,
-) -> syn::Result<proc_macro2::TokenStream> {
-    match backend {
-        BackendArg::Iree => iree::expand(input_struct, model),
+/// The IREE path runs the MLIR frontend first; the Axon path consumes the original
+/// TFLite file and performs its own validation and compilation.
+pub fn expand(args: ModelArgs, input_struct: ItemStruct) -> syn::Result<proc_macro2::TokenStream> {
+    match args.backend {
+        BackendArg::Iree => {
+            let model = frontend::prepare(&args, &input_struct)?;
+            iree::expand(input_struct, model)
+        }
+        BackendArg::Axon => axon::expand(&args, &input_struct),
     }
 }

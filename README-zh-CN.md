@@ -93,12 +93,15 @@ struct MyModel;
 | [Embassy on Raspberry Pi Pico](https://github.com/SimpleTinyML/oneliner/tree/main/examples/embassy-pico-minimal/) | 裸机 RP2040，静态输入存储 | 量化 LeNet5 |
 | [Ariel OS + Profiler](https://github.com/SimpleTinyML/oneliner/tree/main/examples/ariel-os-profiler/) | `no_std` 延迟剖析（`Profiler`） | 量化 LeNet5 和 MCUNet |
 | [Embassy on Raspberry Pi Pico + Profiler](https://github.com/SimpleTinyML/oneliner/tree/main/examples/embassy-pico-profiler/) | 裸机 RP2040 延迟剖析 | 量化 LeNet5 |
+| [Embassy on nRF54LM20B + Axon NPU](https://github.com/SimpleTinyML/oneliner/tree/main/examples/embassy-nrf54lm20b-axon/) | nRF54LM20DK 上的实验性 Axon NPU 后端 | int8 MCUNet（`mcunet-10fps_vww.tflite`） |
 
 建议先运行[桌面示例](https://github.com/SimpleTinyML/oneliner/tree/main/examples/std-minimal/)确认模型工具链，再选择与目标环境匹配的操作系统或开发板示例。
 
 ## 项目状态
 
 Oneliner 当前版本为 `0.2.0`。项目专注于在桌面 Rust 和内存受限的 `no_std` 目标上，让固定形状、单输入单输出的推理变得简单直接。
+
+实验性的 Nordic Axon NPU 后端可通过 `axon` feature 使用：它调用 Nordic Edge AI Add-on 编译 int8 TFLite 模型，并在 nRF54LM20B 上运行。详见 [Axon 后端](docs/axon.md)。
 
 示例刻意保持小而直观，目的是帮助你验证工具链、理解内存取舍，并把内置模型替换成你自己的模型。
 

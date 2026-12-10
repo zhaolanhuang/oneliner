@@ -1,0 +1,10 @@
+[package]
+name = "axon_simulator"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+futures-lite = "2"
+oneliner = { path = "../../oneliner" }
+oneliner-axon = { path = "../../oneliner-axon", features = ["simulator"] }

@@ -72,7 +72,7 @@ struct MyModel;
 | Parameter | Values | Default | Description |
 | --- | --- | --- | --- |
 | `"<path>"` (positional, required) | string | — | Model file or directory path, resolved relative to the application's `Cargo.toml`. |
-| `backend` | `"iree"` | `"iree"` | Execution backend. Only IREE is currently available. |
+| `backend` | `"iree"`, `"axon"` | `"iree"` | Execution backend. IREE for common CPU backend. For Nordic AXON NPU backend, please check [Axon backend](https://github.com/SimpleTinyML/oneliner/tree/main/docs/axon.md). |
 | `format` | `"mlir"`, `"onnx"`, `"pytorch"`/`"pt2"`, `"tensorflow"`/`"tf"`, `"tflite"` | auto-detected from the file extension | Explicit model format override. Required for TensorFlow SavedModel v2 directories (no extension). |
 
 The format is normally inferred from the extension (`.mlir`, `.onnx`, `.pt2`, `.tflite`); pass `format` explicitly to override it, which is mandatory for TensorFlow SavedModel directories. Duplicate or unknown options are rejected at compile time.
@@ -92,12 +92,17 @@ Each example is an independent Cargo project. Run its commands from the example 
 | [Embassy on Rasperry Pi Pico](https://github.com/SimpleTinyML/oneliner/tree/main/examples/embassy-pico-minimal/) | Bare-metal RP2040, static input storage| Quantized LeNet5 |
 | [Ariel OS + Profiler](https://github.com/SimpleTinyML/oneliner/tree/main/examples/ariel-os-profiler/) | `no_std` latency profiling with `Profiler` | Quantized LeNet5 and MCUNet |
 | [Embassy on Rasperry Pi Pico + Profiler](https://github.com/SimpleTinyML/oneliner/tree/main/examples/embassy-pico-profiler/) | Bare-metal RP2040 latency profiling | Quantized LeNet5 |
+| [Embassy on nRF54LM20B + Axon NPU](https://github.com/SimpleTinyML/oneliner/tree/main/examples/embassy-nrf54lm20b-axon/) | Experimental Axon NPU backend on the nRF54LM20DK | int8 LeNet-5 (`lenet5_quantized.tflite`) |
+| [Axon simulator](https://github.com/SimpleTinyML/oneliner/tree/main/examples/axon_simulator/) | Host Axon simulator, sync and async inference | int8 LeNet-5 (`lenet5_quantized.tflite`) |
+| [Embassy on nRF54LM20B CPU](https://github.com/SimpleTinyML/oneliner/tree/main/examples/embassy-nrf54lm20b-cpu/) | CPU baseline on the nRF54LM20DK | int8 LeNet-5 (`lenet5_quantized.tflite`) |
 
 Start with the [desktop example](https://github.com/SimpleTinyML/oneliner/tree/main/examples/std-minimal/) to confirm the model toolchain, then move to the operating system or board example that matches your target.
 
 ## Project Status
 
 Oneliner is currently at version `0.2.0`. The project focuses on making fixed-shape, single-input, single-output inference straightforward across desktop Rust and memory-constrained `no_std` targets.
+
+An experimental Nordic Axon NPU backend is available by adding `oneliner-axon` directly with an `embassy` or `nrf54lm20b` platform feature. It compiles int8 TFLite models with the Nordic Edge AI Add-on and runs them on the nRF54LM20B. See [Axon backend](https://github.com/SimpleTinyML/oneliner/tree/main/docs/axon.md).
 
 The examples are intentionally small and explicit. They are designed to help you validate the toolchain, understand the memory trade-offs, and replace the bundled model with your own.
 

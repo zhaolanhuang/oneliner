@@ -12,6 +12,7 @@ pub struct ModelArgs {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BackendArg {
     Iree,
+    Axon,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -113,9 +114,10 @@ fn parse_backend(lit: Lit) -> syn::Result<BackendArg> {
 
     match value.value().trim().to_ascii_lowercase().as_str() {
         "iree" => Ok(BackendArg::Iree),
+        "axon" => Ok(BackendArg::Axon),
         other => Err(syn::Error::new(
             value.span(),
-            format!("unknown backend '{other}', expected 'iree'"),
+            format!("unknown backend '{other}', expected 'iree' or 'axon'"),
         )),
     }
 }
@@ -142,6 +144,17 @@ mod tests {
         let args = ModelArgs::parse(args).unwrap();
         assert_eq!(args.backend, BackendArg::Iree);
         assert_eq!(args.format, None);
+    }
+
+    #[test]
+    fn parses_axon_backend() {
+        let args: AttributeArgs = vec![
+            syn::parse_quote!("model.tflite"),
+            syn::parse_quote!(backend = "axon"),
+        ];
+
+        let args = ModelArgs::parse(args).unwrap();
+        assert_eq!(args.backend, BackendArg::Axon);
     }
 
     #[test]
