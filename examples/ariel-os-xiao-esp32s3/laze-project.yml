@@ -1,0 +1,12 @@
+imports:
+  - git:
+      url: https://github.com/ariel-os/ariel-os
+      # main includes the Xtensa startup fix needed by the upgraded Rust
+      # toolchain. Switch back to a release tag once one includes the fix.
+      branch: main
+    dldir: ariel-os
+
+apps:
+  - name: oneliner-ariel-os-xiao-esp32s3
+    selects:
+      - sw/threading

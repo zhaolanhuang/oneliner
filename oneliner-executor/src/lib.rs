@@ -26,6 +26,13 @@ pub struct WorkItem {
     kind: WorkItemKind,
 }
 
+// `WorkItem` owns raw pointers to ABI state whose validity and synchronization
+// are guaranteed by the submission contract documented on `WorkItem::iree`.
+// The executor moves work items from the submitting thread to worker threads,
+// so the type must be `Send`; newer Ariel OS mutexes require this through
+// their `Sync` bound.
+unsafe impl Send for WorkItem {}
+
 #[derive(Clone, Copy)]
 enum WorkItemKind {
     IreeWorkload {
