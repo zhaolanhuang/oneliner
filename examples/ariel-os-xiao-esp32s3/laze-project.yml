@@ -1,0 +1,10 @@
+imports:
+  - git:
+      url: https://github.com/ariel-os/ariel-os
+      tag: v0.6.0
+    dldir: ariel-os
+
+apps:
+  - name: oneliner-ariel-os-xiao-esp32s3
+    selects:
+      - sw/threading

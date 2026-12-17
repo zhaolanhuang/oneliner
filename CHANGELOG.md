@@ -12,11 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Experimental Nordic Axon NPU backend: `#[model("model.tflite", backend = "axon")]`
   compiles an int8 TFLite model with the Edge AI Add-on compiler and runs it on the
   nRF54LM20B Axon NPU.
+- Ariel OS example for the Seeed Studio XIAO ESP32-S3 that runs quantized MCUNet 
+  through an Xtensa-enabled IREE `v3.14.0` compiler.
 
 ### Changed
 
 - MSRV bump to 1.100.
-
 
 ## [0.2.0] - 2026-08-18
 

@@ -1,0 +1,16 @@
+[package]
+name = "oneliner-ariel-os-xiao-esp32s3"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+ariel-os = { path = "build/imports/ariel-os/src/ariel-os", features = ["threading", "time"] }
+ariel-os-boards = { path = "build/imports/ariel-os/src/ariel-os-boards" }
+oneliner = { path = "../../oneliner", features = ["ariel-os"] }
+static_cell = "2.1.1"
+
+# This patch is needed so the `ariel-os` dependency used by `oneliner-runtime`
+# resolves to the same Ariel OS checkout as this application.
+[patch.crates-io]
+ariel-os = { path = "build/imports/ariel-os/src/ariel-os" }

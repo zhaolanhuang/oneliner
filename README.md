@@ -11,7 +11,7 @@ For the verified host and embedded targets, see [Target support](https://github.
 ## Why Oneliner?
 
 - **One-line model deployment:** Replace conversion scripts, native linking setup, tensor declarations, and dispatch glue with `#[model(...)]`.
-- **Embedded-ready:** The runtime supports `no_std` and is demonstrated with Ariel OS and Embassy on ARM Cortex-M targets.
+- **Embedded-ready:** The runtime supports `no_std` and is demonstrated with Ariel OS and Embassy on ARM Cortex-M targets and with Ariel OS on the Xtensa-based ESP32-S3.
 
 Oneliner turns a model file into a callable Rust type with oneline code:
 
@@ -89,6 +89,7 @@ Each example is an independent Cargo project. Run its commands from the example 
 | --- | --- | --- |
 | [Desktop Std](https://github.com/SimpleTinyML/oneliner/tree/main/examples/std-minimal/) | The shortest end-to-end validation path on a standard host | Quantized MCUNet visual wake word |
 | [Ariel OS](https://github.com/SimpleTinyML/oneliner/tree/main/examples/ariel-os-minimal/) | `no_std`, Ariel OS as environment | Quantized LeNet5 and MCUNet|
+| [Ariel OS on XIAO ESP32-S3](https://github.com/SimpleTinyML/oneliner/tree/main/examples/ariel-os-xiao-esp32s3/) | Xtensa ESP32-S3 with the experimental IREE Xtensa backend | Quantized MCUNet visual wake word |
 | [Embassy on Rasperry Pi Pico](https://github.com/SimpleTinyML/oneliner/tree/main/examples/embassy-pico-minimal/) | Bare-metal RP2040, static input storage| Quantized LeNet5 |
 | [Ariel OS + Profiler](https://github.com/SimpleTinyML/oneliner/tree/main/examples/ariel-os-profiler/) | `no_std` latency profiling with `Profiler` | Quantized LeNet5 and MCUNet |
 | [Embassy on Rasperry Pi Pico + Profiler](https://github.com/SimpleTinyML/oneliner/tree/main/examples/embassy-pico-profiler/) | Bare-metal RP2040 latency profiling | Quantized LeNet5 |

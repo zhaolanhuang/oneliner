@@ -11,7 +11,7 @@
 ## 为什么选择 Oneliner？
 
 - **一行部署模型：** 用 `#[model(...)]` 取代模型转换脚本、原生链接配置、张量声明和调度胶水代码。
-- **为嵌入式准备：** 运行时支持 `no_std`，并已在 ARM Cortex-M 目标上的 Ariel OS 和 Embassy 中验证。
+- **为嵌入式准备：** 运行时支持 `no_std`，并已在 ARM Cortex-M 目标的 Ariel OS 和 Embassy 中验证，也已支持基于 Xtensa 的 ESP32-S3（Ariel OS）。
 
 Oneliner 只需要一行代码就能把一个模型文件变成一个可直接调用的 Rust 类型：
 
@@ -90,6 +90,7 @@ struct MyModel;
 | --- | --- | --- |
 | [Desktop Std](https://github.com/SimpleTinyML/oneliner/tree/main/examples/std-minimal/) | 在标准宿主上的最短端到端验证路径 | 量化 MCUNet 视觉唤醒词 |
 | [Ariel OS](https://github.com/SimpleTinyML/oneliner/tree/main/examples/ariel-os-minimal/) | `no_std`，以 Ariel OS 为运行环境 | 量化 LeNet5 和 MCUNet |
+| [Ariel OS on XIAO ESP32-S3](https://github.com/SimpleTinyML/oneliner/tree/main/examples/ariel-os-xiao-esp32s3/) | Xtensa ESP32-S3，使用实验性的 IREE Xtensa 后端 | 量化 MCUNet 视觉唤醒词 |
 | [Embassy on Raspberry Pi Pico](https://github.com/SimpleTinyML/oneliner/tree/main/examples/embassy-pico-minimal/) | 裸机 RP2040，静态输入存储 | 量化 LeNet5 |
 | [Ariel OS + Profiler](https://github.com/SimpleTinyML/oneliner/tree/main/examples/ariel-os-profiler/) | `no_std` 延迟剖析（`Profiler`） | 量化 LeNet5 和 MCUNet |
 | [Embassy on Raspberry Pi Pico + Profiler](https://github.com/SimpleTinyML/oneliner/tree/main/examples/embassy-pico-profiler/) | 裸机 RP2040 延迟剖析 | 量化 LeNet5 |
