@@ -8,6 +8,21 @@ use proc_macro2::Span;
 use super::super::llvm_target_info::llvm_target_info_from_rust_triple;
 use crate::utils::{run_command, rust_target};
 
+/// Xtensa's default LLVM data layout declares a 4-byte preferred alignment for
+/// `i8` and `i16` (`i8:8:32-i16:16:32`). IREE's vector lowering then marks
+/// byte loads at dynamic offsets with that preferred alignment, which lets
+/// LLVM's AggressiveInstCombine fold workgroup-indexed loads under an invalid
+/// alignment assumption. Use an ABI-only data layout for Xtensa targets.
+const XTENSA_DATA_LAYOUT: &str = "e-m:e-p:32:32-i64:64-i128:128-n32";
+
+fn alternative_target_data_layout(llvm_triple: &str) -> Option<&'static str> {
+    llvm_triple
+        .split('-')
+        .next()
+        .is_some_and(|arch| arch.eq_ignore_ascii_case("xtensa"))
+        .then_some(XTENSA_DATA_LAYOUT)
+}
+
 pub(super) fn run_iree_compile(
     compile_input: &Path,
     vmfb: &Path,
@@ -22,6 +37,7 @@ pub(super) fn run_iree_compile(
         )
     })?;
     let llvm_triple = target_info.llvm_triple;
+    let alternative_data_layout = alternative_target_data_layout(&llvm_triple);
     let target_cpu = target_info.cpu.filter(|value| !value.is_empty());
     let cpu_features = target_info.features.filter(|value| !value.is_empty());
 
@@ -31,6 +47,9 @@ pub(super) fn run_iree_compile(
         .arg("--iree-hal-target-device=local")
         .arg("--iree-hal-local-target-device-backends=llvm-cpu")
         .arg(format!("--iree-llvmcpu-target-triple={llvm_triple}"));
+    if let Some(alternative_data_layout) = data_layout {
+        command.arg(format!("--iree-llvmcpu-target-data-layout={data_layout}"));
+    }
     if let Some(cpu) = target_cpu {
         command.arg(format!("--iree-llvmcpu-target-cpu={cpu}"));
     }
